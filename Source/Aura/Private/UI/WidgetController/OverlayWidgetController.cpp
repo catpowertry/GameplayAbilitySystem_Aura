@@ -5,6 +5,7 @@
 
 #include "AbilitySystem/AuraAbilitySystemComponent.h"
 #include "AbilitySystem/AuraAttributeSet.h"
+#include "Debug/NetDebugMacro.h"
 
  void UOverlayWidgetController::BroadcastInitialValue()
  {
@@ -41,9 +42,16 @@
 		 OnMaxManaChange.Broadcast(Data.NewValue);
 	 }
 	 );
+ 	
+ 	/*
+ 	 *MessageWidgetRow委托绑定（拾取物品后弹出的提示框）
+ 	 * 通过ASC组件识别Tag改变，修改后执行函数，为此函数添加Lambda匿名函数执行推送拾取信息，最后通过委托推送到UI层
+ 	 */
  	Cast<UAuraAbilitySystemComponent>(AbilitySystemComponent)->FActiveTagDelegate.AddLambda(
  	[this] (const FGameplayTagContainer& Container)
  	{
+ 		NET_DETAILMESSAGELOG(TEXT("IsASCBound:[%s]"), Cast<UAuraAbilitySystemComponent>(AbilitySystemComponent)->FActiveTagDelegate.IsBound() ? TEXT("true") : TEXT("false"));
+ 		NET_COMPONENTLOG(AbilitySystemComponent);
  		if (DataTable == nullptr) return;
  		for(const FGameplayTag& Tag : Container)
  		{
@@ -54,6 +62,7 @@
  				const FUIWidgetTable* WidgetTable = FindTableRow<FUIWidgetTable>(DataTable,Tag);
  				if (WidgetTable == nullptr) return;
  				MessageWidgetRow.Broadcast(*WidgetTable);
+ 				NET_DETAILMESSAGELOG(TEXT("Message[%s]"),*Tag.ToString());
  			}
  		}
  	}

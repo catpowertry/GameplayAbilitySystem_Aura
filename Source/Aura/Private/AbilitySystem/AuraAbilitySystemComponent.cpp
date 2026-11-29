@@ -4,6 +4,7 @@
 #include "AbilitySystem/AuraAbilitySystemComponent.h"
 
 #include "AbilitySystem/GameplayAbility/AuraGameplayAbility.h"
+#include "Debug/NetDebugMacro.h"
 
 void UAuraAbilitySystemComponent::InitAbilityActorInfoSet()
 {
@@ -53,7 +54,15 @@ void UAuraAbilitySystemComponent::EffectDeclare(UAbilitySystemComponent* SelfASC
 {
 	FGameplayTagContainer Container;
 	EffectSpec.GetAllAssetTags(Container);
+	ServerActiveTagDelegate(Container);
+	NET_COMPONENTLOG(SelfASC);
+}
+
+void UAuraAbilitySystemComponent::ServerActiveTagDelegate_Implementation(FGameplayTagContainer Container)
+{
+	
 	FActiveTagDelegate.Broadcast(Container);
+	NET_DETAILMESSAGELOG(TEXT("Is Bind? [%s]"),FActiveTagDelegate.IsBound()?TEXT("Yes"):TEXT("No"));
 }
 
 void UAuraAbilitySystemComponent::AbilityInputTagPressed(FGameplayTag& Tag)

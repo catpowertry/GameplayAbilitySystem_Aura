@@ -64,10 +64,12 @@ void AAuraPlayerController::PlayerTick(float DeltaTime)
 			if (!Spline) return;
             const FVector Location = Spline->FindLocationClosestToWorldLocation(ControllerPawn->GetActorLocation(),ESplineCoordinateSpace::World);
             const FVector Direction = Spline->FindDirectionClosestToWorldLocation(Location,ESplineCoordinateSpace::World);
-            NET_LOG(TEXT(""));
             ControllerPawn->AddMovementInput(Direction);
-			NET_LOG(TEXT(""));
             const float DistanceToLocation = (Location-CachedLocation).Length();
+			/*
+			 *当角色距离下个位置的距离小于设定的距离时就停止自动行走
+			 * 
+			 */
             if (DistanceToLocation <= AutoRunAcceptanceRadios)
             {
             	bIsAutoRunning = false;
@@ -184,6 +186,16 @@ FGameplayTag Tag)
 		APawn* ControllerPawn = GetPawn();
 		if (FollowTime <= ShortPressedTime && ControllerPawn)
 		{
+			
+			//获取导航系统，从而可以通过系统来获取正确的路径点，导航系统会根据地形和障碍物来计算路径
+			/*
+			 *智能化获取行走路径，
+			 * 获取导航系统，使用FindPathToLocationSynchronously函数以鼠标获取的目标点为参数获取正确的坐标，将坐标储存在NavPath中，NavPath中储存了所有的路径点
+			 * 添加Spline坐标：随后使用遍历将所有的坐标点都添加进Spline中，作为角色行走的路径点
+			 * 角色通过Spline行走：在PlayerTick中获取角色的路径点的最近位置，让角色移动到这个最近位置就可以了，在到达最终路径点后将自动行走设置为false
+			 */
+			UNavigationSystemV1* NavSV1 = UNavigationSystemV1::GetNavigationSystem(this);
+			NET_DETAILMESSAGELOG(TEXT("NavigationSystemIs(%s)"),NavSV1 ? TEXT("true") : TEXT("false"));
 			if (UNavigationPath* NavPath = UNavigationSystemV1::FindPathToLocationSynchronously(this,ControllerPawn->GetActorLocation(),CachedLocation))
 			{
 				Spline->ClearSplinePoints();
@@ -194,6 +206,12 @@ FGameplayTag Tag)
 				}
 				CachedLocation = NavPath->PathPoints[NavPath->PathPoints.Num()-1];
 				bIsAutoRunning = true;
+				NET_DETAILMESSAGELOG(TEXT("NavTest:PathNavIsValid(%s)"),NavPath ? TEXT("true") : TEXT("false"));
+				/*
+				 *
+				 * 联机测试宏
+				 */
+				NET_DETAILMESSAGELOG(TEXT("Nav:PathPoint:%s"),*CachedLocation.ToString());
 			}
 			FollowTime = 0.f;
 		}
@@ -206,7 +224,7 @@ FGameplayTag Tag)
 void AAuraPlayerController::AbilityInputHeld(
 FGameplayTag Tag)
 {
-	if (Tag != FAuraGameplayTags::Get().InputTag_LMB)
+	if (Tag != FAuraGameplayTags::Get().InputTag_LMB)							
 	{
 		if (GetAuraAbilityComponent())
 		{ 

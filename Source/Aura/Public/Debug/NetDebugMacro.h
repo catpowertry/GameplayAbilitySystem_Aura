@@ -11,8 +11,31 @@
  * 2. 控制流一致性：使用do while(0)可以确保宏在使用时的控制流一致性。无论宏在何处被调用，它都会被视为一个单独的语句块，从而避免了潜在的控制流问题。
  * 3. 可读性和可维护性：使用do while(0)可以提高代码的可读性和可维护性。它明确地表明宏的作用范围，并且使代码结构更加清晰，便于理解和维护。
  */
-#define NET_LOG(Fmt,...)  do{\
-	UE_LOG(LogTemp,Warning,TEXT("[%s] NetMode:%d,Authority:%d,Role:%d,LocalController:%d |", Fmt),\
-	*GetName(),(int32)GetNetMode(),(int32)HasAuthority(),(int32)GetLocalRole(),(int32)IsLocalController(),##__VA_ARGS__);\
+#define NET_LOG()  do{\
+	UE_LOG(LogTemp,Warning,TEXT("[%s] NetMode:%d | Authority:%d | Role:%d | LocalController:%d |"),\
+	*GetName(),(int32)GetNetMode(),(int32)HasAuthority(),(int32)GetLocalRole(),(int32)IsLocalController());\
 	}\
+while(0)
+
+#define NET_DETAILMESSAGELOG(Fmt,...)   do{\
+	UE_LOG(LogTemp,Warning,TEXT("|")Fmt,\
+	##__VA_ARGS__);\
+}\
+while(0)
+
+/*
+ * 
+ * 组件使用的网络环境判断函数
+ */
+
+#define NET_COMPONENTLOG(ComponentPtr) do{                                            \
+if (ComponentPtr)																		   \
+{																							  \
+   UE_LOG(LogTemp,Warning,TEXT("[%s] | NetMode:%d | Authority:%d | LocalController:%d "),			\
+     *ComponentPtr->GetName(),										      \
+     static_cast<int32>((ComponentPtr)->GetOwner()->GetNetMode()),		     \
+     static_cast<int32>((ComponentPtr)->GetOwner()->HasAuthority()),			\
+     static_cast<int32>((ComponentPtr)->GetOwner()->GetLocalRole()));			    \
+}																						\
+}																							\
 while(0)

@@ -38,6 +38,9 @@ public:
 	 */
 	FActiveEffectAssetTag FActiveTagDelegate;
 	
+	UFUNCTION(Client,Reliable)
+	void ServerActiveTagDelegate(FGameplayTagContainer Container);
+	
 	void AbilityInputTagPressed(FGameplayTag& Tag);
 	
 	void AbilityInputTagReleased(FGameplayTag& Tag);
